@@ -1,0 +1,83 @@
+@model AspCoreFirstApp.Models.MovieDetailsViewModel
+
+<h2>@Model.Movie.Name</h2>
+<p><strong>Genre :</strong> @Model.Movie.Genre?.Name</p>
+<p><strong>Statut :</strong> @(Model.Movie.IsAvailable ? "Disponible" : "Loué")</p>
+<p><strong>Note moyenne :</strong> @(Model.Reviews.Count > 0 ? $"{Model.AverageRating} / 5 ({Model.Reviews.Count} avis)" : "Aucun avis")</p>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (Model.Movie.IsAvailable)
+{
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        <form asp-controller="Rental" asp-action="Louer" asp-route-movieId="@Model.Movie.Id" method="post" class="mb-4">
+            <button type="submit" class="btn btn-success">Louer ce film</button>
+        </form>
+    }
+    else
+    {
+        <p class="mb-4">
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-success">Connectez-vous pour louer ce film</a>
+        </p>
+    }
+}
+
+<hr />
+<h4>Donner un avis</h4>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-controller="Movie" asp-action="AddReview" method="post" class="mb-4" style="max-width: 500px;">
+        <input type="hidden" name="movieId" value="@Model.Movie.Id" />
+        <div class="mb-2">
+            <input name="author" class="form-control" placeholder="Votre nom" required />
+        </div>
+        <div class="mb-2">
+            <select name="rating" class="form-select">
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Très bien</option>
+                <option value="3">3 - Moyen</option>
+                <option value="2">2 - Décevant</option>
+                <option value="1">1 - Mauvais</option>
+            </select>
+        </div>
+        <div class="mb-2">
+            <textarea name="comment" class="form-control" placeholder="Votre commentaire..." required></textarea>
+        </div>
+        <div class="mb-2">
+            <input name="tags" class="form-control" placeholder="Étiquettes séparées par des virgules" />
+        </div>
+        <div class="mb-2">
+            <input name="language" class="form-control" placeholder="Langue (optionnel, ex: fr)" />
+        </div>
+        <div class="form-check mb-2">
+            <input type="checkbox" name="isSpoiler" value="true" class="form-check-input" id="spoilerCheck" />
+            <label class="form-check-label" for="spoilerCheck">Contient des spoilers</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Publier l'avis</button>
+    </form>
+}
+else
+{
+    <p><a asp-area="Identity" asp-page="/Account/Login">Connectez-vous</a> pour laisser un avis.</p>
+}
+
+<h4>Avis des clients</h4>
+@foreach (var r in Model.Reviews)
+{
+    <div class="card mb-2 p-3">
+        <div><strong>@r.Author</strong> — @r.Rating/5 @(r.IsSpoiler == true ? "[SPOILER]" : "")</div>
+        <p class="mb-1">@r.Comment</p>
+        @if (r.Tags.Any())
+        {
+            <small class="text-muted">Tags : @string.Join(", ", r.Tags)</small>
+        }
+    </div>
+}

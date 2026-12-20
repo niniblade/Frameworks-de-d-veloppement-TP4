@@ -1,0 +1,27 @@
+<!-- Views/Customer/Index.cshtml -->
+@model IEnumerable<AspCoreFirstApp.Models.CustomerIndexViewModel>
+
+<h2>Clients</h2>
+<p><a asp-action="Create" class="btn btn-primary">Nouveau client</a></p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Abonnement</th>
+            <th>Remise (%)</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Name</td>
+            <td>@item.Email</td>
+            <td>@item.MembershipName</td>
+            <td>@item.DiscountPercent %</td>
+        </tr>
+    }
+    </tbody>
+</table>

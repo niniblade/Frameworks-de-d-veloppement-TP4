@@ -1,0 +1,97 @@
+@model AspCoreFirstApp.ViewModels.MovieIndexVm
+@{
+    string nameSortParm = string.IsNullOrEmpty(Model.SortOrder) ? "name_desc" : "";
+    string genreSortParm = Model.SortOrder == "genre" ? "genre_desc" : "genre";
+}
+
+<h2>Catalogue des films</h2>
+
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Ajouter un film</a></p>
+}
+
+<form asp-action="Index" method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-auto">
+        <input asp-for="Keyword" class="form-control" placeholder="Rechercher un titre..." />
+    </div>
+    <div class="col-auto">
+        <select asp-for="GenreId" asp-items="Model.Genres" class="form-select">
+            <option value="">-- Tous les genres --</option>
+        </select>
+    </div>
+    <div class="col-auto form-check ms-2">
+        <input asp-for="OnlyAvailable" class="form-check-input" id="onlyAvailable" />
+        <label class="form-check-label" for="onlyAvailable">Disponibles uniquement</label>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+    </div>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortOrder="@nameSortParm"
+                   asp-route-keyword="@Model.Keyword"
+                   asp-route-genreId="@Model.GenreId"
+                   asp-route-onlyAvailable="@Model.OnlyAvailable"
+                   asp-route-page="1">Nom</a>
+            </th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortOrder="@genreSortParm"
+                   asp-route-keyword="@Model.Keyword"
+                   asp-route-genreId="@Model.GenreId"
+                   asp-route-onlyAvailable="@Model.OnlyAvailable"
+                   asp-route-page="1">Genre</a>
+            </th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model.Movies)
+    {
+        <tr>
+            <td>@item.Name</td>
+            <td>@item.GenreName</td>
+            <td>@(item.IsAvailable ? "Disponible" : "Loué")</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <span> | </span><a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                    <span> | </span><a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<div>
+    @if (Model.CurrentPage > 1)
+    {
+        <a asp-action="Index"
+           asp-route-page="@(Model.CurrentPage - 1)"
+           asp-route-sortOrder="@Model.SortOrder"
+           asp-route-keyword="@Model.Keyword"
+           asp-route-genreId="@Model.GenreId"
+           asp-route-onlyAvailable="@Model.OnlyAvailable"
+           class="btn btn-secondary">Précédent</a>
+    }
+    <span class="mx-2">Page @Model.CurrentPage / @Model.TotalPages</span>
+    @if (Model.CurrentPage < Model.TotalPages)
+    {
+        <a asp-action="Index"
+           asp-route-page="@(Model.CurrentPage + 1)"
+           asp-route-sortOrder="@Model.SortOrder"
+           asp-route-keyword="@Model.Keyword"
+           asp-route-genreId="@Model.GenreId"
+           asp-route-onlyAvailable="@Model.OnlyAvailable"
+           class="btn btn-secondary">Suivant</a>
+    }
+</div>

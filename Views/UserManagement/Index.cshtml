@@ -1,0 +1,11 @@
+@model IEnumerable<AspCoreFirstApp.ViewModels.UserListItemVm>
+<h2>Utilisateurs</h2>
+<table class="table">
+    <thead><tr><th>E-mail</th><th>Ville</th><th>Rôles</th></tr></thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr><td>@u.Email</td><td>@u.City</td><td>@u.Roles</td></tr>
+    }
+    </tbody>
+</table>
